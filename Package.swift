@@ -16,7 +16,7 @@ let package = Package(
         .library(name: "SkipSwiftUISamples", type: .dynamic, targets: ["SkipSwiftUISamples"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/skiptools/skip.git", from: "1.9.8"),
+        .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
         .package(url: "https://github.com/Ceylo/skip-fuse.git", branch: "android"),
         .package(url: "https://github.com/Ceylo/skip-bridge.git", branch: "android"),
         .package(url: "https://github.com/Ceylo/skip-android-bridge.git", branch: "android"),
