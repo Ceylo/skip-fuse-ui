@@ -20,6 +20,15 @@ public struct ViewDimensions: Equatable, Sendable {
         default: return 0.0
         }
     }
+
+    /// Text baselines are not available: they read as the bottom.
+    public subscript(guide: VerticalAlignment) -> CGFloat {
+        switch guide {
+        case .top: return 0.0
+        case .center: return height / 2.0
+        default: return height
+        }
+    }
 }
 
 extension View {

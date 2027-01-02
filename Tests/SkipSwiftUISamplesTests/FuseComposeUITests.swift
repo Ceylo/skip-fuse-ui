@@ -23,7 +23,10 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.window.Dialog
@@ -69,6 +72,38 @@ final class FuseComposeUITests: XCTestCase {
         if !mainActorRelaxed {
             throw XCTSkip("host Swift runtime lacks swift_task_checkIsolated_hook; bridged main-actor calls would trap")
         }
+    }
+
+    func testNativeLayoutPlacesItsSubviews() throws {
+        #if !SKIP
+        throw XCTSkip("Compose UI testing is Android-only")
+        #else
+        try requireBridgedMainActor()
+        composeRule.setContent {
+            LayoutTestFixture().Compose()
+        }
+        func bounds(_ tag: String) -> DpRect {
+            return composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+        }
+        func assertClose(_ expected: Dp, _ actual: Dp) {
+            XCTAssertEqual(Double(expected.value), Double(actual.value), accuracy: 1.0)
+        }
+        let container = bounds("layout-container")
+        assertClose(200.dp, container.width)
+        assertClose(70.dp, container.height)
+        assertClose(container.left, bounds("layout-leading").left)
+        assertClose(container.top, bounds("layout-leading").top)
+        for index in 0..<2 {
+            let trailing = bounds("layout-trailing-\(index)")
+            assertClose(container.right, trailing.right)
+            assertClose(container.top + (30 + 25 * index).dp, trailing.top)
+        }
+
+        let unplaced = bounds("layout-unplaced")
+        assertClose(container.left + 40.dp, unplaced.left)
+        assertClose(container.bottom + 20.dp, unplaced.top)
+        assertClose(container.left + 12.dp, bounds("layout-huge").left)
+        #endif
     }
 
     /// Smoke test: a bridged native view renders into the Compose tree at all.
